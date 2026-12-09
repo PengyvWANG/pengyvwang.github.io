@@ -40,13 +40,13 @@ My research interests include audio signal processing, array signal processing, 
 
 
 # 💡 Reviewing
-- Elsevier Signal Processing (SP)
-- ISCA Interspeech
-- IEEE Spoken Language Technology Workshop (SLT)
-- Elsevier Digital Signal Processing (DSP)
-- CCF/CIPS National Conference on Man-Machine Speech Communication (NCMMSC)
-- Springer Circuits, Systems, and Signal Processing
-- IET Electronics Letters
+- [ISCA Interspeech](https://www.isca-speech.org/)
+- [IEEE International Conference on Acoustics, Speech, and Signal Processing (ICASSP)](https://signalprocessingsociety.org/events)
+- [IEEE Spoken Language Technology Workshop (SLT)](https://signalprocessingsociety.org/events)
+- [CCF/CIPS National Conference on Man-Machine Speech Communication (NCMMSC)](https://www.ncmmsc.org.cn/)
+- [Elsevier Signal Processing (SP)](https://www.sciencedirect.com/journal/signal-processing)
+- [Elsevier Digital Signal Processing (DSP)](https://www.sciencedirect.com/journal/digital-signal-processing)
+- [Springer Circuits, Systems, and Signal Processing](https://link.springer.com/journal/34)
 
 
 # 📝 Publications 
