@@ -29,7 +29,7 @@ My research interests include audio signal processing, array signal processing, 
 - 2025.10: &nbsp;🎉🎉🎉 Two papers accepted by IEEE TASLP!
 
 # 💻 Experience
-- *2026.10- now*, Technical Researcher (青云计划), TEA Lab (天籁实验室), CSIG, Tencent (腾讯), Shenzhen, China.
+- *2026.10 - now*, Technical Researcher (青云计划), TEA Lab (天籁实验室), CSIG, Tencent (腾讯), Shenzhen, China.
 - *2026.05 - 2026.09*, Technical Researcher Intern (青云计划), TEA Lab (天籁实验室), CSIG, Tencent (腾讯), Shenzhen, China.
 - *2021.07 - 2021.09*, Algorithm Engineer Intern, Speech Lab, Machine Intelligence Technology, Alibaba DAMO Academy for Discovery, Adventure, Momentum and Outlook (阿里巴巴达摩院), Hangzhou, China.
 
