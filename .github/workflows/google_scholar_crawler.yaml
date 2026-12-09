@@ -1,15 +1,21 @@
 name: Get Citation Data
 
 on:
- page_build:
  push:
   branches: [main]
  schedule:
   - cron:  '0 8 * * *'
 
+# Only one crawl at a time: concurrent runs hammer Google Scholar, get
+# rate-limited, and then fail. A newer run cancels an older one in progress.
+concurrency:
+  group: citation-crawler
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
     - uses: actions/checkout@v4
     - name: Install Reqs
