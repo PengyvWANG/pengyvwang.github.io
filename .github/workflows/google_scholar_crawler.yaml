@@ -29,14 +29,15 @@ jobs:
     - name: Install Reqs
       run: |
         echo "runner egress IP: $(curl -sf https://api.ipify.org || echo unknown)"
-        python3 -m pip install --user --upgrade pip setuptools
+        python3 -m venv .venv
+        .venv/bin/python -m pip install --upgrade pip setuptools
         cd ./google_scholar_crawler
-        python3 -m pip install --user -r requirements.txt
+        ../.venv/bin/python -m pip install -r requirements.txt
 
     - name: Run
       run: |
         cd ./google_scholar_crawler
-        python3 main.py
+        ../.venv/bin/python main.py
         cd ./results
         git init
         git config --local user.name "${GITHUB_ACTOR}"
