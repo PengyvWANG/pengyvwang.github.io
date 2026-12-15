@@ -19,25 +19,39 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-latest
-    timeout-minutes: 8
+    # Self-hosted runner on the local Mac.
+    #
+    # Google Scholar blocks the GitHub Actions egress range: on ubuntu-latest
+    # every run from 2026-12-09 to 2026-12-15 hung until the job timeout, so
+    # the badge silently froze at 276 while Scholar showed 277. The same crawl
+    # from a residential IP finishes in 5s.
+    #
+    # Keep this off any pull_request trigger. The repository is public, and a
+    # self-hosted runner executes workflow code on this machine.
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 10
     steps:
     - uses: actions/checkout@v5
 
-    # TEMP PROBE: testing whether Google Scholar also blocks the macOS runner
-    # egress range. If scholarly works here, no third-party service is needed.
     - name: Install Reqs
       run: |
-        echo "runner egress IP: $(curl -sf https://api.ipify.org || echo unknown)"
-        python3 -m venv .venv
-        .venv/bin/python -m pip install --upgrade pip setuptools
-        cd ./google_scholar_crawler
-        ../.venv/bin/python -m pip install -r requirements.txt
+        # Keep the venv outside the workspace so actions/checkout's clean step
+        # does not delete it on every run. /usr/bin/python3 is the system
+        # interpreter (3.9.6); the venv is rebuilt only when it stops working,
+        # which happens after an Xcode Command Line Tools upgrade.
+        VENV="$HOME/.gs-crawler-venv"
+        if ! "$VENV/bin/python" -c "import scholarly, httpx" >/dev/null 2>&1; then
+          echo "rebuilding venv at $VENV"
+          rm -rf "$VENV"
+          /usr/bin/python3 -m venv "$VENV"
+        fi
+        "$VENV/bin/python" -m pip install --quiet --upgrade pip setuptools
+        "$VENV/bin/python" -m pip install --quiet -r ./google_scholar_crawler/requirements.txt
 
     - name: Run
       run: |
         cd ./google_scholar_crawler
-        ../.venv/bin/python main.py
+        "$HOME/.gs-crawler-venv/bin/python" main.py
         cd ./results
         git init
         git config --local user.name "${GITHUB_ACTOR}"
@@ -56,7 +70,6 @@ jobs:
       id: crawl
       env:
         GOOGLE_SCHOLAR_ID: ${{ secrets.GOOGLE_SCHOLAR_ID }}
-        SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
 
     # jsDelivr caches branch URLs for 12h (s-maxage=43200); without this the
     # badge keeps showing the previous number until the edge entry expires.
