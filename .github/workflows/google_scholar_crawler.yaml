@@ -1,11 +1,15 @@
 name: Get Citation Data
 
+# 引用数现在由 google_scholar_crawler/update.sh 在本地手动更新（每周一次），
+# 因为 Google Scholar 封锁了 GitHub Actions 的出口 IP，托管 runner 上每次跑
+# 都会挂到超时。所以这里不再有 push / schedule 触发，否则每天都会因为找不到
+# 可用 runner 而失败并发送邮件。
+#
+# 保留这个文件只是为了以后想恢复自动化：
+#   - 配一个 self-hosted runner，把下面的 runs-on 留着即可；或
+#   - 在 Settings > Secrets and variables > Actions 加 SERPAPI_KEY，
+#     把 runs-on 改回 ubuntu-latest，并给 main.py 传 SERPAPI_KEY。
 on:
- push:
-  branches: [main]
- schedule:
-  - cron:  '0 8 * * *'
- # Manual trigger: Actions > Get Citation Data > Run workflow
  workflow_dispatch:
 
 # Only one crawl at a time: concurrent runs hammer the data source, get
@@ -58,9 +62,10 @@ jobs:
         git config --local user.email "${GITHUB_ACTOR}@users.noreply.github.com"
         export remote_repo="https://${GITHUB_ACTOR}:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
         git add *.json
-        # Citations often stay flat between runs; an empty commit would fail
-        # the job and send a false alarm, so skip the push when nothing moved.
-        if git diff --cached --quiet; then
+        # Only compare the badge file: it holds the citation count alone.
+        # gs_data.json carries an `updated` timestamp that changes every run,
+        # so diffing both would push a pointless commit each time.
+        if git diff --cached --quiet -- gs_data_shieldsio.json; then
           echo "Citation data unchanged, nothing to push."
         else
           git commit -m "Updated Citation Data"
@@ -70,6 +75,8 @@ jobs:
       id: crawl
       env:
         GOOGLE_SCHOLAR_ID: ${{ secrets.GOOGLE_SCHOLAR_ID }}
+        # Optional: when set, main.py prefers SerpAPI over the direct scrape.
+        SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
 
     # jsDelivr caches branch URLs for 12h (s-maxage=43200); without this the
     # badge keeps showing the previous number until the edge entry expires.
