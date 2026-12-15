@@ -5,37 +5,77 @@ on:
   branches: [main]
  schedule:
   - cron:  '0 8 * * *'
+ # Manual trigger: Actions > Get Citation Data > Run workflow
+ workflow_dispatch:
 
-# Only one crawl at a time: concurrent runs hammer Google Scholar, get
+# Only one crawl at a time: concurrent runs hammer the data source, get
 # rate-limited, and then fail. A newer run cancels an older one in progress.
 concurrency:
   group: citation-crawler
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v5
+
+    # Google Scholar blocks GitHub Actions egress IPs: scholarly's direct
+    # scrape hangs here until the job times out (observed 2026-12-09 to
+    # 2026-12-15, every run killed at the timeout). SerpAPI scrapes on its own
+    # infrastructure, so require the key and fail fast instead of hanging.
+    - name: Check data source
+      env:
+        SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      run: |
+        if [ -z "${SERPAPI_KEY}" ]; then
+          echo "::error::SERPAPI_KEY secret is not configured." \
+               "Google Scholar blocks GitHub Actions egress IPs, so the scholarly" \
+               "fallback can only hang here. Register at https://serpapi.com" \
+               "(free tier: 250 searches/month) and add SERPAPI_KEY under" \
+               "Settings > Secrets and variables > Actions."
+          exit 1
+        fi
+        echo "SERPAPI_KEY is configured."
+
     - name: Install Reqs
       run: |
-        sudo apt-get install python3-setuptools
+        sudo apt-get install -y python3-setuptools
+        cd ./google_scholar_crawler
+        pip3 install -r requirements.txt
+
     - name: Run
       run: |
         cd ./google_scholar_crawler
-        pip3 install -r requirements.txt
         python3 main.py
         cd ./results
         git init
         git config --local user.name "${GITHUB_ACTOR}"
+        git config --local user.email "${GITHUB_ACTOR}@users.noreply.github.com"
         export remote_repo="https://${GITHUB_ACTOR}:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git"
         git add *.json
-        git commit -m "Updated Citation Data"
-        git push "${remote_repo}" HEAD:google-scholar-stats --force
+        # Citations often stay flat between runs; an empty commit would fail
+        # the job and send a false alarm, so skip the push when nothing moved.
+        if git diff --cached --quiet; then
+          echo "Citation data unchanged, nothing to push."
+        else
+          git commit -m "Updated Citation Data"
+          git push "${remote_repo}" HEAD:google-scholar-stats --force
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+        fi
+      id: crawl
       env:
         GOOGLE_SCHOLAR_ID: ${{ secrets.GOOGLE_SCHOLAR_ID }}
+        SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+
+    # jsDelivr caches branch URLs for 12h (s-maxage=43200); without this the
+    # badge keeps showing the previous number until the edge entry expires.
     - name: Purge jsDelivr cache
+      if: steps.crawl.outputs.pushed == 'true'
       run: |
         curl -sf "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@google-scholar-stats/gs_data.json"
         curl -sf "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@google-scholar-stats/gs_data_shieldsio.json"
