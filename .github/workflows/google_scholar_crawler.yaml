@@ -19,34 +19,19 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    runs-on: macos-latest
+    timeout-minutes: 8
     steps:
     - uses: actions/checkout@v5
 
-    # Google Scholar blocks GitHub Actions egress IPs: scholarly's direct
-    # scrape hangs here until the job times out (observed 2026-12-09 to
-    # 2026-12-15, every run killed at the timeout). SerpAPI scrapes on its own
-    # infrastructure, so require the key and fail fast instead of hanging.
-    - name: Check data source
-      env:
-        SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
-      run: |
-        if [ -z "${SERPAPI_KEY}" ]; then
-          echo "::error::SERPAPI_KEY secret is not configured." \
-               "Google Scholar blocks GitHub Actions egress IPs, so the scholarly" \
-               "fallback can only hang here. Register at https://serpapi.com" \
-               "(free tier: 250 searches/month) and add SERPAPI_KEY under" \
-               "Settings > Secrets and variables > Actions."
-          exit 1
-        fi
-        echo "SERPAPI_KEY is configured."
-
+    # TEMP PROBE: testing whether Google Scholar also blocks the macOS runner
+    # egress range. If scholarly works here, no third-party service is needed.
     - name: Install Reqs
       run: |
-        sudo apt-get install -y python3-setuptools
+        echo "runner egress IP: $(curl -sf https://api.ipify.org || echo unknown)"
+        python3 -m pip install --user --upgrade pip setuptools
         cd ./google_scholar_crawler
-        pip3 install -r requirements.txt
+        python3 -m pip install --user -r requirements.txt
 
     - name: Run
       run: |
