@@ -17,7 +17,7 @@
   ],
   "email_domain": "@westlake.edu.cn",
   "homepage": "https://pengyvwang.github.io/",
-  "citedby": 277,
+  "citedby": 278,
   "publications": {
     "j4EqUL8AAAAJ:d1gkVwhDpl0C": {
       "container_type": "Publication",
@@ -205,11 +205,11 @@
       },
       "filled": false,
       "author_pub_id": "j4EqUL8AAAAJ:eQOLeE2rZwMC",
-      "num_citations": 4,
-      "citedby_url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=4275614718287824557,16319969049571497760",
+      "num_citations": 5,
+      "citedby_url": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=16319969049571497760,4275614718287824557",
       "cites_id": [
-        "4275614718287824557",
-        "16319969049571497760"
+        "16319969049571497760",
+        "4275614718287824557"
       ]
     },
     "j4EqUL8AAAAJ:YsMSGLbcyi4C": {
@@ -245,7 +245,7 @@
       ]
     }
   },
-  "citedby5y": 271,
+  "citedby5y": 272,
   "hindex": 10,
   "hindex5y": 9,
   "i10index": 10,
@@ -258,7 +258,7 @@
     "2023": 37,
     "2024": 44,
     "2025": 91,
-    "2026": 76
+    "2026": 77
   },
-  "updated": "2026-12-15 17:26:41.737761"
+  "updated": "2026-12-16 11:33:27.144149"
 }
